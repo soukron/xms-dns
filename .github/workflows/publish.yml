@@ -15,6 +15,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,6 +28,14 @@ jobs:
 
       - name: Build package
         run: python -m build
+
+      - name: Verify version matches tag
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          TAG="${TAG#v}"
+          WHEEL_VERSION=$(unzip -p dist/*.whl '*.dist-info/METADATA' | grep '^Version:' | cut -d' ' -f2)
+          echo "Tag: $TAG — Wheel: $WHEEL_VERSION"
+          test "$WHEEL_VERSION" = "$TAG"
 
       - name: Check metadata
         run: pip install twine && twine check dist/*

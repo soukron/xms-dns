@@ -164,20 +164,20 @@ pytest
 
 ## Releasing
 
-CI runs on every push/PR to `main` (tests only). **PyPI publish runs on tags**, not on every push:
+CI runs on every push/PR to `main` (tests only). **PyPI publish runs on tags**, not on every push.
+
+The package version comes from the **git tag** (`hatch-vcs`), not from `pyproject.toml`:
 
 ```bash
-# 1. Bump version in pyproject.toml and update CHANGELOG.md
+# 1. Update CHANGELOG.md
 # 2. Commit and push
-git commit -am "Release 0.1.1"
+git commit -am "Release 0.1.2"
 git push origin main
 
-# 3. Tag and push — this triggers publish to PyPI
-git tag v0.1.1
-git push origin v0.1.1
+# 3. Tag and push — version 0.1.2 is taken from v0.1.2
+git tag v0.1.2
+git push origin v0.1.2
 ```
-
-The tag must match the version in `pyproject.toml` (`v0.1.1` → `0.1.1`).
 
 ### One-time PyPI setup (Trusted Publishing)
 

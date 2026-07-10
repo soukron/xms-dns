@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "xms-dns"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Cliente Python para gestionar DNS en el panel XMS (Digital Value). CLI, biblioteca y servidor dyndns2/checkip compatible con ddclient. A, AAAA y TXT."
 readme = "README.md"
 license = "CC-BY-NC-4.0"
@@ -60,6 +60,12 @@ only-include = ["src/xms_dns"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "src/xms_dns" = "xms_dns"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/xms_dns/_version.py"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

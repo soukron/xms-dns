@@ -6,6 +6,7 @@
 
 - GitHub Actions: tests en push/PR a `main` (Python 3.9, 3.11, 3.12)
 - Publicación automática en PyPI al pushear un tag `v*` (Trusted Publishing)
+- Versión del paquete derivada del tag git (`hatch-vcs`); ya no hace falta editar `pyproject.toml`
 
 ## 0.1.0 — 2026-07-10
 
