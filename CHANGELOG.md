@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-07-10
+
+### CI / publicación
+
+- GitHub Actions: tests en push/PR a `main` (Python 3.9, 3.11, 3.12)
+- Publicación automática en PyPI al pushear un tag `v*` (Trusted Publishing)
+
 ## 0.1.0 — 2026-07-10
 
 Primera versión publicada.
@@ -16,6 +23,8 @@ Primera versión publicada.
 - `XmsClient` para autenticación y gestión de registros DNS en el panel XMS
 - Soporte de dominios, listado de zona y upsert (delete+create cuando cambia el valor)
 
+
+
 ### Servidor (`xms-dns-server`)
 
 - dyndns2: `GET /nic/update` con Basic auth (credenciales XMS)
@@ -24,8 +33,11 @@ Primera versión publicada.
 - Cache de sesión por usuario en `~/.cache/xms-dns/server/`
 - Re-login automático si expira la cookie
 
+
+
 ### Instalación
 
 ```bash
 pip install xms-dns
 ```
+

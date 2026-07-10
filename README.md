@@ -162,6 +162,32 @@ All default tests use mocked HTTP responses and **do not** contact the live XMS 
 pytest
 ```
 
+## Releasing
+
+CI runs on every push/PR to `main` (tests only). **PyPI publish runs on tags**, not on every push:
+
+```bash
+# 1. Bump version in pyproject.toml and update CHANGELOG.md
+# 2. Commit and push
+git commit -am "Release 0.1.1"
+git push origin main
+
+# 3. Tag and push — this triggers publish to PyPI
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+The tag must match the version in `pyproject.toml` (`v0.1.1` → `0.1.1`).
+
+### One-time PyPI setup (Trusted Publishing)
+
+No API token in GitHub secrets. Configure once in PyPI:
+
+1. https://pypi.org/manage/project/xms-dns/settings/publishing/
+2. **Add a new pending publisher** → GitHub
+3. Owner: `soukron`, repository: `xms-dns`, workflow: `publish.yml`, environment: `pypi`
+4. In GitHub: repo **Settings → Environments → New environment** → name it `pypi` (no secrets needed)
+
 ## Live smoke test
 
 ```bash
