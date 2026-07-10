@@ -1,5 +1,9 @@
 # xms-dns
 
+[![PyPI](https://img.shields.io/pypi/v/xms-dns)](https://pypi.org/project/xms-dns/)
+[![Python](https://img.shields.io/pypi/pyversions/xms-dns)](https://pypi.org/project/xms-dns/)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+
 Cliente Python para gestionar DNS en el panel XMS (Digital Value). Incluye CLI (`xms-dns`), biblioteca y servidor dyndns2/checkip (`xms-dns-server`) compatible con ddclient. Soporta registros A, AAAA y TXT.
 
 ## Setup
