@@ -1,0 +1,388 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+   "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>xms</title>
+<LINK REL="STYLESHEET" TYPE="text/css" HREF="/recursos/styles-xms.css">
+<link rel="stylesheet" type="text/css" media="print" href="/recursos/print.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.2/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.datatables.net/1.10.11/css/jquery.dataTables.min.css" rel="stylesheet" />
+
+<link REL="P3Pv1" HREF="/recursos/w3c/p3p.xml">
+<script type="text/javascript" src="/recursos/scripts.js"></script>
+<script type="text/javascript" src="/recursos/jquery-1.12.2.min.js"></script>
+<script type="text/javascript" src="/recursos/jquery.masonry.min.js"></script>
+<script type="text/javascript" src="/recursos/jqueryops.js"></script>
+<script type="text/javascript" src="/recursos/select2.min.js"></script>
+<script type="text/javascript" src="/recursos/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function(){
+
+  // Vamos a aplicar el jquery datatables
+  $('.datatable').DataTable({
+        "paging":   false,
+        "searching": false,
+        "info":     false,
+	  "aaSorting": []
+    });
+
+
+  $('input[type=text][title],input[type=password][title],textarea[title]').each(function(i){
+    $(this).addClass('input-prompt-' + i);
+    var promptSpan = $('<span class="input-prompt"/>');
+    $(promptSpan).attr('id', 'input-prompt-' + i);
+    $(promptSpan).append($(this).attr('title'));
+    $(promptSpan).click(function(){
+      $(this).hide();
+      $('.' + $(this).attr('id')).focus();
+    });
+    if($(this).val() != ''){
+      $(promptSpan).hide();
+    }
+    $(this).before(promptSpan);
+    $(this).focus(function(){
+      $('#input-prompt-' + i).hide();
+    });
+    $(this).blur(function(){
+      if($(this).val() == ''){
+        $('#input-prompt-' + i).show();
+      }
+    });
+  });
+});
+</script>
+<STYLE>
+.input-prompt {
+  position: absolute;
+  font-style: italic;
+  color: #aaa;
+  margin: 0.2em 0 0 0.5em;
+}
+</STYLE>
+</head>
+<body >
+<div id="xmsContenedor">
+
+<div style="">
+<div style="display:none;z-index:2000;position:absolute;" id="popup_dialog"></div>
+</div>
+
+<div style="display:none;width:100%;height:1000%;position:absolute;left:0;right:0;top:0;bottom:0;z-index:1000;opacity:0.5;background-color:black;" id="overlay"></div>
+
+<table id="xmsLienzo">
+<tr>
+<td width="110" valign="top" style="padding:6px;" id="xmsMenuLateralTD">
+<div id="xmsMenuLateral" style="">
+
+
+<A class="ayuda" HREF="/cgi-bin/xms3.cgi?Operacion=Ayuda&Tema=menu&">[Ayuda]</A>
+ <BR>
+<div class="operacion"><A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Menu&">Menu</A>
+ <BR></div>
+<div class="operacion"><A class="operacion" title="Localiza dominios, usuarios, cuentas de correo en el panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Buscador&">Buscador</A>
+ <BR></div>
+<form action="/cgi-bin/xms3.cgi"><INPUT TYPE="TEXT" NAME="NOMBRE" placeholder="buscar" size="14"><input type="hidden" name="Operacion" value="Buscador"></form>
+<BR>
+<BR>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Dominios-Mas" href="#" onclick="MenuLateralMas('Dominios');" style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Dominios-Menos" href="#" onclick="MenuLateralMenos('Dominios');" style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="Lista todos tus dominios y elige un dominio para trabajar con &eacutel." HREF="/cgi-bin/xms3.cgi?Operacion=Dominios&">Dominios</A>
+ <BR>
+<div id="xmsMenuLateral-Dominios" class="submenu" style="display:none;">
+<A class="operacion" title="Crea el alojamiento de un dominio en el sistema. El dominio debe haber sido previamente registrado" HREF="/cgi-bin/xms3.cgi?Operacion=Alta de dominio&">Alta de dominio</A>
+
+<A class="operacion" title="Registra un nuevo dominio .COM,.NET,.ORG y lo añade al panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Registrar Nuevo Dominio COM&">Registrar Nuevo Dominio COM</A>
+
+<A class="operacion" title="Registra un nuevo dominio .EU y lo añade al panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Registrar Nuevo Dominio EU&">Registrar Nuevo Dominio EU</A>
+
+<A class="operacion" title="Registra un nuevo dominio .ES y lo añade al panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Registrar Nuevo Dominio ES&">Registrar Nuevo Dominio ES</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Maquinas-Mas" href="#" onclick="MenuLateralMas('Maquinas');" style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Maquinas-Menos" href="#" onclick="MenuLateralMenos('Maquinas');" style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="Operaciones sobre servidores alojados, direcciones IP y bases de datos mysql." HREF="/cgi-bin/xms3.cgi?Operacion=Maquinas&">Mysql y Maquinas</A>
+ <BR>
+<div id="xmsMenuLateral-Maquinas" class="submenu" style="display:none;">
+<A class="operacion" title="Lista las máquinas alojadas y permite acceder a las gráficas de trafico" HREF="/cgi-bin/xms3.cgi?Operacion=Listado de Maquinas&">Listado de Maquinas</A>
+
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Listar IP&">Listar IP</A>
+
+<A class="operacion" title="Crea usuarios mysql que pueden utilizarse en la programación de páginas web" HREF="/cgi-bin/xms3.cgi?Operacion=Crear usuario Mysql&">Crear usuario Mysql</A>
+
+<A class="operacion" title="Lista y permite gestionar usuarios de mysql" HREF="/cgi-bin/xms3.cgi?Operacion=Listar usuarios Mysql&">Listar usuarios Mysql</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Cuentas-Mas" href="#" onclick="MenuLateralMas('Cuentas');" style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Cuentas-Menos" href="#" onclick="MenuLateralMenos('Cuentas');" style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="Operaciones de creación de cuentas del programa y otras cuentas no asociadas a servicio web ni a correo." HREF="/cgi-bin/xms3.cgi?Operacion=Cuentas&">Cuentas</A>
+ <BR>
+<div id="xmsMenuLateral-Cuentas" class="submenu" style="display:none;">
+<A class="operacion" title="Crea un buzón de correo nuevo y una dirección de correo asociada" HREF="/cgi-bin/xms3.cgi?Operacion=Crear Cuenta Correo&">Crear Cuenta Correo</A>
+
+<A class="operacion" title="Crea nuevas direcciones de correo que se redirige hacia otras direcciones ya existentes" HREF="/cgi-bin/xms3.cgi?Operacion=Crear Direccion de Correo&">Crear Direccion de Correo</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Consultas-Mas" href="#" onclick="MenuLateralMas('Consultas');"  style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Consultas-Menos" href="#" onclick="MenuLateralMenos('Consultas');"  style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="Resuelve tus incidencias con el servicio o consulta tus dudas con nuestros operadores." HREF="/cgi-bin/xms3.cgi?Operacion=Consultas&">Consultas</A>
+ <BR>
+<div id="xmsMenuLateral-Consultas" class="submenu" style="display:none;">
+<A class="operacion" title="Listas todas las consultas que cumplen las condiciones del filtro." HREF="/cgi-bin/xms3.cgi?Operacion=Listar Consultas&">Listar Consultas</A>
+
+<A class="operacion" title="Crea una nueva consulta para solicitar ayuda a nuestros operadores." HREF="/cgi-bin/xms3.cgi?Operacion=Nueva Consulta&">Nueva Consulta</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Consumos-Mas" href="#" onclick="MenuLateralMas('Consumos');"  style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Consumos-Menos" href="#" onclick="MenuLateralMenos('Consumos');"  style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Consumos&">Consumos</A>
+ <BR>
+<div id="xmsMenuLateral-Consumos" class="submenu" style="display:none;">
+<A class="operacion" title="Consumo en GB de las máquinas alojadas" HREF="/cgi-bin/xms3.cgi?Operacion=Consumos Maquinas&">Consumos Maquinas</A>
+
+<A class="operacion" title="Consumo en GB de los dominios alojados" HREF="/cgi-bin/xms3.cgi?Operacion=Consumos Dominios&">Consumos Dominios</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Mensajes-Mas" href="#" onclick="MenuLateralMas('Mensajes');"  style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Mensajes-Menos" href="#" onclick="MenuLateralMenos('Mensajes');"  style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Mensajes&">Mensajes</A>
+ <BR>
+<div id="xmsMenuLateral-Mensajes" class="submenu" style="display:none;">
+<A class="operacion" title="Mostrar los mensajes de aviso recibidos en el panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Mostrar Mensajes&">Mostrar Mensajes</A>
+
+</div></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Programa-Mas" href="#" onclick="MenuLateralMas('Programa');"  style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Programa-Menos" href="#" onclick="MenuLateralMenos('Programa');"  style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Programa&">Programa</A>
+ <BR></div>
+
+<div class="operacion"><a class="masmenos" id="xmsMenuLateral-Clientes-Mas" href="#" onclick="MenuLateralMas('Clientes');"  style="text-decoration:none;"><img src="/imagenes/mas.gif"></A><a class="masmenos" id="xmsMenuLateral-Clientes-Menos" href="#" onclick="MenuLateralMenos('Clientes');"  style="text-decoration:none;display:none;"><img src="/imagenes/menos.gif"></A>
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Clientes&">Clientes</A>
+ <BR>
+<div id="xmsMenuLateral-Clientes" class="submenu" style="display:none;">
+</div></div><BR>
+
+<BR>
+<BR>
+<A class="operacion" title="Desconectar del panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Desconectar&">Desconectar</A>
+
+
+</div>  <!--- xmsMenuLateral -->
+</td>
+<td valign="top" width="1">&nbsp;</td>
+<td id="xmsContenido" valign="top">
+
+
+
+
+<h1 class="titulo" style="margin-top:0px;">XMS</h1>
+<div id="escritorio">
+
+<div class="caja_escritorio" id="tickets" style="float: left;">
+<h3>Tickets Abiertos</h3>
+<input type="hidden" name="Operacion">
+0 total. Desde el 0 <TABLE class="tickets datatable display compact">
+<THEAD>
+<TR><TH>TICKET</TH><TH>TEMA</TH><TH>ESTADO</TH><TH>SITUACION</TH><TH>PRI</TH><TH>ULT_MODIF</TH><TH>FECHA_INICIO</TH><TH>FECHA_FIN</TH><TH>RESUMEN</TH></TR>
+</THEAD>
+<tbody>
+</tbody>
+</TABLE>
+
+</div>
+
+<div class="caja_escritorio" id="dominios" style="float: left;clear:left;height:34em;">
+<h3>Dominios</h3>
+<p><span class="nowrap">&lt;0 &gt;
+de 0 a 11 de 11 <A HREF="/cgi-bin/xms3.cgi?Operacion=Dominios&MAXLINEAS=0&MAXLINEAS=15&">Ver Todos</A></span><table class="datatable display compact">
+<thead><tr><th>DOMINIO</th><th>MODALIDAD</th><th>RENOVACION NIC</Th><Th>ESTADO</Th></tr></thead>
+<tbody>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=gmbros.net&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=gmbros.net&MAXLINEAS=15&&">gmbros.net</A>
+</td><td>SERVICIOS</td><td>2027-07-06</TD><td>Activo</TD></TR>
+<tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=drones-valencia.es&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=drones-valencia.es&MAXLINEAS=15&&">drones-valencia.es</A>
+</td><td>DNS</td><td>2027-01-09</TD><td>Activo</TD></TR>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=smlk.es&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=smlk.es&MAXLINEAS=15&&">smlk.es</A>
+</td><td>DNS</td><td>2027-04-07</TD><td>Activo</TD></TR>
+<tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=valenciadroneworks.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=valenciadroneworks.com&MAXLINEAS=15&&">valenciadroneworks.com</A>
+</td><td>DNS</td><td>2027-02-02</TD><td>Activo</TD></TR>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=coronado.pro&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=coronado.pro&MAXLINEAS=15&&">coronado.pro</A>
+</td><td>DNS</td><td>2027-01-22</TD><td>Activo</TD></TR>
+<tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=unpocodecalma.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=unpocodecalma.com&MAXLINEAS=15&&">unpocodecalma.com</A>
+</td><td>DNS</td><td>2027-01-07</TD><td>Activo</TD></TR>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=vlcdroneworks.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=vlcdroneworks.com&MAXLINEAS=15&&">vlcdroneworks.com</A>
+</td><td>DNS</td><td>2027-03-28</TD><td>Activo</TD></TR>
+<tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=garciacoronado.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=garciacoronado.com&MAXLINEAS=15&&">garciacoronado.com</A>
+</td><td>DNS</td><td>2027-05-07</TD><td>Activo</TD></TR>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=esthertrek.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=esthertrek.com&MAXLINEAS=15&&">esthertrek.com</A>
+</td><td>DNS</td><td>2027-01-05</TD><td>Activo</TD></TR>
+<tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=oshift.net&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=oshift.net&MAXLINEAS=15&&">oshift.net</A>
+</td><td>DNS</td><td>2026-09-23</TD><td>Activo</TD></TR>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=gnuser.com&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=gnuser.com&MAXLINEAS=15&&">gnuser.com</A>
+</td><td>PARKING</td><td>2027-03-31</TD><td>Activo</TD></TR>
+</tbody></table><P>
+
+</div>
+
+<div class="caja_escritorio" id="utiles" style="float: left;height:16em;">
+<h3>Buscador</h3>
+<FORM METHOD="POST" ACTION="/cgi-bin/xms0.cgi"><TABLE>
+<TR><TD title="Login de cuenta">USUARIO</TD><TD><INPUT NAME="LOGIN"></TD></TR>
+<TR><TD title="Dominio">DOMINIO <a id="a_dominio_area" href="javascript:Ocultar('dominio_input'); Ocultar('a_dominio_area'); Mostrar('dominio_area');Mostrar('a_dominio_input');">+</A>
+<a id="a_dominio_input" style="display: none;" href="javascript:Mostrar('dominio_input'); Mostrar('a_dominio_area'); Ocultar('dominio_area'); Ocultar('a_dominio_input');">-</A>
+</TD><TD><INPUT id="dominio_input" NAME="DOMINIO"><TEXTAREA style="display: none;" id="dominio_area" NAME="DOMINIO"></TEXTAREA></TD></TR><TR><TD title="Dirección de correo">EMAIL</TD><TD><INPUT NAME="EMAIL"></TD></TR>
+<TR><TD title="IP">IP</TD><TD><INPUT NAME="IP"></TD></TR>
+<TR><TD title="Empresa, persona de contacto, marca comercial,...">NOMBRE</TD><TD><INPUT NAME="NOMBRE"></TD></TR>
+</TABLE>
+<INPUT type=submit VALUE="Buscar"><INPUT type=hidden NAME="Operacion" VALUE="Buscador"></FORM>
+</div>
+
+<div class="caja_escritorio" id="utiles" style="float: left;height:16em;">
+<h3>Comandos Frecuentes</h3>
+<LI><a href="?Operacion=Nueva+Consulta">Nueva Consulta (Ticket)</a>
+<LI><a href="?Operacion=Crear+Cuenta+Correo">Crear Cuenta Correo</a>
+<LI><a href="?Operacion=Crear+usuario+Mysql">Crear Usuario Mysql</a>
+<LI><a href="?Operacion=Registrar+Nuevo+Dominio+COM">Registrar Dominio .com</a>
+<LI><a href="?Operacion=Registrar+Nuevo+Dominio+ES">Registrar Dominio .es</a>
+<li><a href="http://adminer.digitalvalue.es/" target="_blank"><b>Adminer !!!NUEVO</B></A>
+<LI><a href="/cgi-bin/extranet.cgi" target="_blank"><B>Extranet</B></a>
+<LI><a href="http://webmail.digitalvalue.es" target="_blank">Webmail</a>
+<LI><a href="http://myadmin5.digitalvalue.es" target="_blank">PHPMyAdmin mysql5</a>
+</div>
+
+<div class="caja_escritorio" id="consumos" style="float: left;height:16em;">
+<h3>Consumos</h3>
+Transferencia Dominios:  Gbytes<BR>Transferencia Maquinas: 0.00 Gbytes<BR>Ocupación Webs: 2.90 Gbytes<BR>Ocupación Buzones: 0.00 Gbytes<BR>
+<BR>
+<BR>
+<a href="?Operacion=Consumos+Dominios">Consumos Dominios</A><BR>
+<a href="?Operacion=Consumos+Maquinas">Consumos Máquinas</A>
+</div>
+
+<div class="caja_escritorio" id="cas" style="float: left;height:16em;">
+<h3>Clientes</h3>
+<FORM METHOD="POST" ACTION="/cgi-bin/xms3.cgi"><SELECT size="5" NAME="NUEVOCA"></SELECT><P><INPUT TYPE=submit VALUE=Cambiar><INPUT TYPE="hidden" NAME="Login" VALUE="REDACTED"><INPUT TYPE="hidden" NAME="MAXLINEAS" VALUE="15"></FORM>
+</div>
+
+<div class="caja_escritorio" id="mensajes" style="float: left;height:16em;">
+<h3>Mensajes</h3>
+<div class="resumenMensaje fila0"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=82742">82742</A>. <div class="fechaMensaje">2026-06-08 11:06:57</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio gmbros.net</div> <div class="autorMensaje">AUTOR:</div> 
+</div>
+<div class="resumenMensaje fila1"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=81951">81951</A>. <div class="fechaMensaje">2026-04-07 11:37:16</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio garciacoronado.com</div> <div class="autorMensaje">AUTOR:Paco</div> 
+</div>
+<div class="resumenMensaje fila0"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=81501">81501</A>. <div class="fechaMensaje">2026-03-09 09:52:25</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio smlk.es</div> <div class="autorMensaje">AUTOR:Paco</div> 
+</div>
+<div class="resumenMensaje fila1"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=81415">81415</A>. <div class="fechaMensaje">2026-03-02 11:15:23</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio gnuser.com</div> <div class="autorMensaje">AUTOR:Paco</div> 
+</div>
+<div class="resumenMensaje fila0"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=81375">81375</A>. <div class="fechaMensaje">2026-02-26 09:29:40</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio vlcdroneworks.com</div> <div class="autorMensaje">AUTOR:Paco</div> 
+</div>
+
+</div>
+
+
+
+</div>
+
+</td>
+</tr>
+</table>
+
+<div id="xmsPiePagina">
+<HR>
+
+
+
+<A class="operacion" title="" HREF="/cgi-bin/xms3.cgi?Operacion=Menu&MAXLINEAS=15&">Menu</A>
+
+<A class="operacion" title="Localiza dominios, usuarios, cuentas de correo en el panel de control" HREF="/cgi-bin/xms3.cgi?Operacion=Buscador&MAXLINEAS=15&">Buscador</A>
+
+
+<FORM>
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+var ctrl=0;
+var ajaxp;
+
+function GetOptionCAs()
+{
+  if (ctrl==0)
+  {
+    	  ctrl=1;
+	  ajaxp=nuevoAjax();
+	  ajaxp.open("GET",'?Operacion=OptionCAs&NUEVOCA=',true);
+	  ajaxp.onreadystatechange=cambiaSelectCAs;
+	  ajaxp.send(null)
+  }
+}
+
+function cambiaSelectCAs()
+{
+	var contenedor;
+	if (ajaxp.readyState==4)
+	{
+		contenedor = document.getElementById('selectcas');
+		contenedor.innerHTML = "<select id='NUEVOCA' class='select2' name='NUEVOCA' ONCHANGE='cambiaCA()'>"
+					+ "<OPTION VALUE='gmbros.net'><B>gmbros.net</B></OPTION>"
+					+ "<OPTION VALUE=''><B>gmbros.net</B></OPTION>"
+					+ ajaxp.responseText
+					+ "</SELECT>";
+    		ctrl=2;
+
+		// Vamos a activar el select2
+		//$('.select2').select2();
+	}
+}
+
+function _cambiaCA()
+{	
+	  select= document.getElementById('NUEVOCA');
+	  if (select && select.options)
+	  {
+		  ca=select.options[select.selectedIndex].innerHTML;
+		  location.href = '?Operacion=Menu&NUEVOCA='+ca;
+ 	    	  ctrl=3; // ya no ha de cambiar mas
+	  }
+}
+
+function cambiaCA()
+{
+	if (ctrl==2)
+		_cambiaCA();
+	else
+		alert(ctrl);
+}
+-->
+</SCRIPT>
+
+
+<span id="selectcas">
+<select id="NUEVOCA" name="NUEVOCA" ONFOCUS="GetOptionCAs();">
+<OPTION>gmbros.net</OPTION>
+</SELECT>
+</span>
+
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+HTTPGet('?Operacion=OptionCAs','selectcas');
+-->
+</SCRIPT>
+
+</FORM>
+<a href="#" onclick="javascript:_cambiaCA();">Cambiar</A>
+
+
+
+
+
+
+
+10 de julio de 2026 15:51:57 <BR>
+<font size=-1>
+<i><small>XMS.4.73 (09/06/2026) &copy Digital Value</small></i><BR>
+</font>
+
+</div> <!-- xmsPiePagina -->
+
+</div> <!-- xmsContenedor -->
+
+</BODY>
+</HTML>
