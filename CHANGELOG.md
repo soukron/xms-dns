@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-07-10
+
+### CLI (`xms-dns`)
+
+- `version`: muestra la versión instalada del paquete
+- `whoami`: muestra `xms_base_url` y `xms_login` cargados desde entorno/config, y si la sesión cacheada sigue siendo válida (`session_valid`: yes/no)
+
 ## 0.1.1 — 2026-07-10
 
 ### CI / publicación

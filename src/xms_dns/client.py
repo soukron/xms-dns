@@ -189,6 +189,16 @@ class XmsClient:
             return
         raise AuthError(SESSION_REQUIRED_MSG)
 
+    def validate_cached_session(self) -> bool:
+        """Return whether the cached session can perform an authenticated request."""
+        if not self._authenticated and not self._try_restore_auth_cache():
+            return False
+        try:
+            self.list_domains()
+            return True
+        except AuthError:
+            return False
+
     def _try_restore_auth_cache(self) -> bool:
         if not self.use_auth_cache:
             return False

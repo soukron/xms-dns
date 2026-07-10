@@ -13,9 +13,10 @@ import yaml
 
 from xms_dns.client import XmsClient
 from xms_dns.config import load_config
-from xms_dns.credentials import resolve_login_credentials
+from xms_dns.credentials import resolve_config, resolve_login_credentials
 from xms_dns.exceptions import XmsError
 from xms_dns.records import DnsRecord, DomainInfo
+from xms_dns.version import get_version
 
 OUTPUT_FORMATS = ("table", "csv", "json", "yaml")
 DEFAULT_OUTPUT = "table"
@@ -25,6 +26,7 @@ RECORD_DETAIL_COLUMNS = ("action", *RECORD_COLUMNS, "domain", "fqdn")
 DOMAIN_COLUMNS = ("domain", "modality", "nic_renewal", "status")
 DELETE_COLUMNS = ("action", "domain", "host", "type")
 LOGIN_COLUMNS = ("action", "base_url", "login")
+WHOAMI_COLUMNS = ("xms_base_url", "xms_login", "session_valid")
 
 
 def _record_to_dict(record: DnsRecord) -> dict[str, str]:
@@ -162,6 +164,30 @@ def print_login(base_url: str, login: str, output_format: str) -> None:
     _emit_rows([row], LOGIN_COLUMNS, output_format)
 
 
+def print_version(version: str, output_format: str) -> None:
+    if output_format == "table":
+        print(version)
+        return
+    print(format_output({"version": version}, output_format), end="")
+
+
+def print_whoami(
+    base_url: str,
+    login: str,
+    session_valid: bool,
+    output_format: str,
+) -> None:
+    row = {
+        "xms_base_url": base_url,
+        "xms_login": login,
+        "session_valid": "yes" if session_valid else "no",
+    }
+    if output_format in {"json", "yaml"}:
+        print(format_output(row, output_format), end="")
+        return
+    _emit_rows([row], WHOAMI_COLUMNS, output_format)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Manage DNS records via XMS panel")
     parser.add_argument(
@@ -185,6 +211,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("login", help="Authenticate and save session to auth cache")
+    sub.add_parser("version", help="Show installed package version")
+    sub.add_parser("whoami", help="Show loaded config and cached session status")
     sub.add_parser("domains", help="List account domains")
 
     list_parser = sub.add_parser("list", help="List DNS records for a domain")
@@ -231,6 +259,20 @@ def cmd_login(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_version(args: argparse.Namespace) -> int:
+    print_version(get_version(), args.output)
+    return 0
+
+
+def cmd_whoami(args: argparse.Namespace) -> int:
+    config_base_url, config_login = resolve_config()
+    with XmsClient.from_env(**_client_options(args)) as client:
+        login = config_login or client.login
+        session_valid = client.validate_cached_session()
+        print_whoami(client.base_url or config_base_url, login, session_valid, args.output)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     load_config()
     parser = build_parser()
@@ -239,6 +281,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "login":
         try:
             return cmd_login(args)
+        except XmsError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+
+    if args.command == "version":
+        return cmd_version(args)
+
+    if args.command == "whoami":
+        try:
+            return cmd_whoami(args)
         except XmsError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1

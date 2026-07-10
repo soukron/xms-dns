@@ -53,3 +53,15 @@ def resolve_login_credentials() -> tuple[str, str, str]:
     login = resolve_setting("XMS_LOGIN", "Login")
     password = resolve_password()
     return base_url, login, password
+
+
+def resolve_config() -> tuple[str, str]:
+    """Resolve non-secret settings already loaded from env and config file."""
+    file_values = _file_values()
+    base_url = (
+        os.environ.get("XMS_BASE_URL", "").strip()
+        or file_values.get("XMS_BASE_URL", "").strip()
+        or DEFAULT_BASE_URL
+    ).rstrip("/")
+    login = os.environ.get("XMS_LOGIN", "").strip() or file_values.get("XMS_LOGIN", "").strip()
+    return base_url, login

@@ -97,3 +97,85 @@ def test_parser_accepts_output_formats():
 
     args = parser.parse_args(["--output", "csv", "domains"])
     assert args.output == "csv"
+
+
+def test_parser_accepts_version_and_whoami():
+    parser = build_parser()
+    assert parser.parse_args(["version"]).command == "version"
+    assert parser.parse_args(["whoami"]).command == "whoami"
+
+
+def test_cmd_version_table(capsys, monkeypatch):
+    from xms_dns.cli import cmd_version
+
+    monkeypatch.setattr("xms_dns.cli.get_version", lambda: "0.1.1")
+    args = build_parser().parse_args(["version"])
+    assert cmd_version(args) == 0
+    assert capsys.readouterr().out.strip() == "0.1.1"
+
+
+def test_cmd_version_json(capsys, monkeypatch):
+    from xms_dns.cli import cmd_version
+
+    monkeypatch.setattr("xms_dns.cli.get_version", lambda: "0.1.1")
+    args = build_parser().parse_args(["-o", "json", "version"])
+    assert cmd_version(args) == 0
+    assert json.loads(capsys.readouterr().out) == {"version": "0.1.1"}
+
+
+def test_cmd_whoami_with_valid_cache(capsys, monkeypatch, tmp_path):
+    from xms_dns.auth_cache import AuthCacheEntry, save_auth_cache
+    from xms_dns.cli import cmd_whoami
+
+    monkeypatch.setenv("XMS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("XMS_BASE_URL", "https://xms.test")
+    monkeypatch.setenv("XMS_LOGIN", "admin#example.test")
+    monkeypatch.delenv("XMS_PASSWORD", raising=False)
+
+    save_auth_cache(
+        AuthCacheEntry.create("https://xms.test", "admin#example.test", "valid-cookie"),
+    )
+
+    http_client, _panel = __import__("tests.mock_xms", fromlist=["make_mock_client"]).make_mock_client()
+    monkeypatch.setattr(
+        "xms_dns.cli.XmsClient.from_env",
+        lambda **kwargs: __import__("xms_dns.client", fromlist=["XmsClient"]).XmsClient(
+            http_client=http_client,
+            base_url="https://xms.test",
+            login="admin#example.test",
+            **kwargs,
+        ),
+    )
+
+    args = build_parser().parse_args(["-o", "json", "whoami"])
+    assert cmd_whoami(args) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["xms_base_url"] == "https://xms.test"
+    assert payload["xms_login"] == "admin#example.test"
+    assert payload["session_valid"] == "yes"
+
+
+def test_cmd_whoami_without_cache(capsys, monkeypatch, tmp_path):
+    from xms_dns.cli import cmd_whoami
+
+    monkeypatch.setenv("XMS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("XMS_BASE_URL", "https://xms.test")
+    monkeypatch.setenv("XMS_LOGIN", "admin#example.test")
+    monkeypatch.delenv("XMS_PASSWORD", raising=False)
+
+    http_client, _panel = __import__("tests.mock_xms", fromlist=["make_mock_client"]).make_mock_client()
+    monkeypatch.setattr(
+        "xms_dns.cli.XmsClient.from_env",
+        lambda **kwargs: __import__("xms_dns.client", fromlist=["XmsClient"]).XmsClient(
+            http_client=http_client,
+            base_url="https://xms.test",
+            login="admin#example.test",
+            **kwargs,
+        ),
+    )
+
+    args = build_parser().parse_args(["whoami"])
+    assert cmd_whoami(args) == 0
+    rendered = capsys.readouterr().out
+    assert "admin#example.test" in rendered
+    assert "no" in rendered
