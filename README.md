@@ -208,52 +208,6 @@ WARNING:  170.253.60.198:42188 - "GET /nic/update?hostname=… (badauth type=A r
 
 Los logs de dyndns2 **no incluyen** login ni otras credenciales.
 
-### Production deployment (Docker + Traefik)
-
-Ejemplo de despliegue con Traefik: un contenedor `xms-dns-server` (PyPI o build local), TLS en el edge y rate limit por IP.
-
-Variables típicas (`config.env`):
-
-```bash
-TRAEFIK_HOST=dyndns.example.test
-TRAEFIK_CHECKIP_HOST=checkip.example.test   # HTTPS (websecure) + HTTP (web, puerto 80)
-TRAEFIK_ENTRYPOINT=websecure
-TRAEFIK_ENTRYPOINT_HTTP=web
-XMS_TRUST_PROXY=1
-XMS_CACHE_DIR=/data/cache
-```
-
-**checkip en HTTP y HTTPS:** Traefik expone `checkip.*` en el puerto 443 (TLS) y también en el 80 (sin redirect). `dyndns.*` redirige HTTP→HTTPS por router. El edge Traefik no debe tener redirect global en el entrypoint `web` (solo redirects por servicio).
-
-**Host dedicado para checkip (opcional):** Traefik puede reescribir rutas sin redirección HTTP, apuntando al mismo backend:
-
-| Petición pública | Backend |
-|------------------|---------|
-| `https://checkip.example.test/` | `/checkip` |
-| `https://checkip.example.test/ua` | `/checkip/ua` |
-| `https://checkip.example.test/all.json` | `/checkip/all.json` |
-
-Labels Traefik (extracto):
-
-```yaml
-# Raíz → /checkip
-traefik.http.middlewares.xms-checkip-root.replacepath.path: /checkip
-traefik.http.routers.xms-checkip-root.rule: Host(`checkip.example.test`) && Path(`/`)
-traefik.http.routers.xms-checkip-root.middlewares: xms-checkip-root@docker,…
-
-# /ua, /all, … → /checkip/…
-traefik.http.middlewares.xms-checkip-rewrite.replacepathregex.regex: ^/(.*)
-traefik.http.middlewares.xms-checkip-rewrite.replacepathregex.replacement: /checkip/$1
-traefik.http.routers.xms-checkip.rule: Host(`checkip.example.test`)
-traefik.http.routers.xms-checkip.middlewares: xms-checkip-rewrite@docker,…
-```
-
-Requiere registro DNS para `checkip.example.test` (misma IP que el edge). Let's Encrypt vía Traefik.
-
-If `myip` is omitted on dyndns2 updates, the client IP is used (see `X-Forwarded-For` when `XMS_TRUST_PROXY=1`).
-
-Put TLS termination on a reverse proxy in production; bind locally by default. Remember `XMS_TRUST_PROXY=1` on the server process.
-
 ## Library
 
 ```python
