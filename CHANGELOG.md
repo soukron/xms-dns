@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3 — 2026-07-11
+
+### Servidor (`xms-dns-server`)
+
+- **checkip** en navegador: con `Accept: text/html`, la raíz muestra una página HTML al estilo [ifconfig.me](https://ifconfig.me/) (tabla de conexión, IP destacada, ejemplos CLI). `curl` y clientes API siguen recibiendo texto plano.
+- `/all.json` omite claves sin valor (p. ej. `referer`, `keep_alive`); `/all` en texto sigue listando todos los campos.
+- Ejemplos CLI en la página HTML sin protocolo (`curl checkip.example.test/ip`).
+
+### Documentación
+
+- README: página HTML de checkip, checkip en HTTP y HTTPS vía Traefik.
+
 ## 0.2.2 — 2026-07-11
 
 ### Servidor (`xms-dns-server`)
