@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.4 — 2026-07-11
+
+### Servidor (`xms-dns-server`)
+
+- **`GET /health`**: JSON de estado; comprueba conectividad con `XMS_BASE_URL` (2xx/3xx, p. ej. 302 al login, cuentan como OK). Responde **503** si XMS no es alcanzable.
+- Probe con cabeceras de navegador (`User-Agent`, etc.): el panel XMS cierra la conexión sin ellas.
+- Variable opcional `XMS_HEALTH_TIMEOUT` (segundos, por defecto 5).
+
+### Documentación
+
+- README: endpoint `/health`.
+
 ## 0.2.3 — 2026-07-11
 
 ### Servidor (`xms-dns-server`)

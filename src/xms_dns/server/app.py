@@ -8,6 +8,7 @@ from xms_dns.config import load_config
 from xms_dns.server.access_log import AccessLogMiddleware
 from xms_dns.server.checkip import checkip_response
 from xms_dns.server.dyndns2 import dyndns2_response
+from xms_dns.server.health import health_response
 
 app = FastAPI(title="xms-dns-server", docs_url=None, redoc_url=None)
 app.add_middleware(AccessLogMiddleware)
@@ -16,6 +17,11 @@ app.add_middleware(AccessLogMiddleware)
 @app.on_event("startup")
 def _load_config() -> None:
     load_config()
+
+
+@app.get("/health")
+def health():
+    return health_response()
 
 
 @app.get("/nic/update")

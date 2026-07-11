@@ -124,6 +124,7 @@ Environment variables:
 | `XMS_SERVER_PORT` | `8080`                        | Bind port                                                                         |
 | `XMS_TRUST_PROXY` | unset                         | Set to `1` to trust `X-Forwarded-For` / `X-Real-Ip` for client IP and access logs |
 | `XMS_CACHE_DIR`   | `~/.cache/xms-dns`            | Session cache directory                                                           |
+| `XMS_HEALTH_TIMEOUT` | `5`                        | Timeout in seconds for `/health` XMS connectivity probe                             |
 
 
 > **Reverse proxy (production):** if `xms-dns-server` runs behind nginx, Caddy, Traefik, etc., set `XMS_TRUST_PROXY=1`. Otherwise `/checkip` and updates without `myip` see the proxy IP (`127.0.0.1`) instead of the client. Only enable this when a trusted proxy overwrites `X-Forwarded-For` — do not expose the server directly to the internet with this flag on.
@@ -140,6 +141,15 @@ The server does **not** use `xms-dns login`. Each dyndns2 client sends XMS crede
 The session cookie is cached per user in `~/.cache/xms-dns/server/{sha256}.cache` (separate from the CLI `auth.cache`). If the cached session expires, the server re-authenticates with the credentials from the current request.
 
 ### Endpoints
+
+#### health
+
+- `GET /health` — JSON con el estado del servicio. Responde **200** si la URL de XMS (`XMS_BASE_URL`) es alcanzable; **503** si no (timeout, DNS, conexión rechazada, etc.). Cualquier respuesta HTTP **2xx o 3xx** (p. ej. el 302 al login del panel) cuenta como alcanzable; no se sigue la redirección ni se autentica.
+
+```bash
+curl -s https://dyndns.example.test/health
+# {"status":"ok","xms_base_url":"https://xms.digitalvalue.es","xms_reachable":true}
+```
 
 #### dyndns2
 
