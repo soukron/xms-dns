@@ -222,10 +222,31 @@ def test_checkip_ifconfig_paths(client: TestClient, monkeypatch):
     all_text = client.get("/checkip/all", headers=headers).text
     assert "ip_addr: 198.51.100.20\n" in all_text
     assert "user_agent: curl/8.0\n" in all_text
+    assert "referer: \n" in all_text
 
     all_json = client.get("/checkip/all.json", headers=headers).json()
     assert all_json["ip_addr"] == "198.51.100.20"
     assert all_json["user_agent"] == "curl/8.0"
+    assert "referer" not in all_json
+    assert "keep_alive" not in all_json
+
+
+def test_checkip_html_in_browser(client: TestClient, monkeypatch):
+    monkeypatch.setenv("XMS_TRUST_PROXY", "1")
+    response = client.get(
+        "/checkip",
+        headers={
+            "X-Forwarded-For": "198.51.100.20",
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "text/html,application/xhtml+xml",
+        },
+    )
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'id="info_table"' in response.text
+    assert 'id="ip_address"' in response.text
+    assert "What Is My IP Address?" in response.text
+    assert "198.51.100.20" in response.text
 
 
 def test_dyndns2_xms_auth_error(client: TestClient):

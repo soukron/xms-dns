@@ -6,7 +6,7 @@ import logging
 import os
 
 from fastapi import Request
-from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
 FIELD_ALIASES = {
     "ip": "ip_addr",
@@ -106,7 +106,7 @@ def collect_checkip_info(request: Request) -> dict[str, str]:
     client = request.client
     return {
         "ip_addr": client_ip(request) or "",
-        "remote_host": "unavailable",
+        "remote_host": "",
         "user_agent": request.headers.get("user-agent", ""),
         "port": str(client.port) if client else "",
         "language": request.headers.get("accept-language", ""),
@@ -122,8 +122,43 @@ def collect_checkip_info(request: Request) -> dict[str, str]:
     }
 
 
+def _display_all_value(key: str, value: str) -> str:
+    if key == "remote_host" and not value:
+        return "unavailable"
+    return value
+
+
+def checkip_info_for_json(info: dict[str, str]) -> dict[str, str]:
+    """JSON omits keys with no value (ifconfig.me behaviour)."""
+    return {key: value for key, value in info.items() if value}
+
+
 def _format_all_text(info: dict[str, str]) -> str:
-    return "\n".join(f"{key}: {value}" for key, value in info.items()) + "\n"
+    return (
+        "\n".join(
+            f"{key}: {_display_all_value(key, value)}" for key, value in info.items()
+        )
+        + "\n"
+    )
+
+
+def _public_base_url(request: Request) -> str:
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("host") or request.url.netloc
+    path = request.url.path.rstrip("/") or ""
+    if path.endswith("/checkip"):
+        path = path[: -len("/checkip")]
+    return f"{scheme}://{host}{path}"
+
+
+def wants_html(request: Request) -> bool:
+    """True when the client prefers an HTML page (typical browser navigation)."""
+    accept = request.headers.get("accept", "").lower()
+    if "text/html" not in accept:
+        return False
+    if accept.strip() == "*/*":
+        return False
+    return True
 
 
 def _set_access_log(request: Request, *, field: str | None, info: dict[str, str]) -> None:
@@ -154,17 +189,23 @@ def checkip_response(
 
     if normalized_field in {"", "ip"}:
         ip = info["ip_addr"]
+        if format == "pfsense":
+            if not ip:
+                return PlainTextResponse("911", status_code=200)
+            return PlainTextResponse(f"ip={ip}", status_code=200)
+        if wants_html(request):
+            from xms_dns.server.checkip_page import render_checkip_html
+
+            return HTMLResponse(render_checkip_html(info, _public_base_url(request)))
         if not ip:
             return PlainTextResponse("911", status_code=200)
-        if format == "pfsense":
-            return PlainTextResponse(f"ip={ip}", status_code=200)
         return PlainTextResponse(ip, status_code=200)
 
     if normalized_field == "all":
         return PlainTextResponse(_format_all_text(info), status_code=200)
 
     if normalized_field == "all.json":
-        return JSONResponse(info)
+        return JSONResponse(checkip_info_for_json(info))
 
     mapped = FIELD_ALIASES.get(normalized_field)
     if mapped is None:

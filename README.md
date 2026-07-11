@@ -192,6 +192,8 @@ curl https://dyndns.example.test/checkip/all.json
 
 Campos en `/all` y `/all.json`: `ip_addr`, `remote_host` (siempre `unavailable`), `user_agent`, `port`, `language`, `referer`, `connection`, `keep_alive`, `method`, `encoding`, `mime`, `charset`, `via`, `forwarded`.
 
+En un **navegador** (cabecera `Accept: text/html`), la raíz de checkip (`/checkip` o `/` vía host dedicado) muestra una página HTML con la tabla de conexión y ejemplos CLI. `curl` y clientes API siguen recibiendo texto plano.
+
 ### Access log
 
 El servidor escribe una línea de access log por petición (formato uvicorn), con la **IP real del cliente** cuando `XMS_TRUST_PROXY=1` (lee `X-Forwarded-For` / `X-Real-Ip`).
@@ -214,10 +216,14 @@ Variables típicas (`config.env`):
 
 ```bash
 TRAEFIK_HOST=dyndns.example.test
-TRAEFIK_CHECKIP_HOST=checkip.example.test   # opcional: host corto para checkip
+TRAEFIK_CHECKIP_HOST=checkip.example.test   # HTTPS (websecure) + HTTP (web, puerto 80)
+TRAEFIK_ENTRYPOINT=websecure
+TRAEFIK_ENTRYPOINT_HTTP=web
 XMS_TRUST_PROXY=1
 XMS_CACHE_DIR=/data/cache
 ```
+
+**checkip en HTTP y HTTPS:** Traefik expone `checkip.*` en el puerto 443 (TLS) y también en el 80 (sin redirect). `dyndns.*` redirige HTTP→HTTPS por router. El edge Traefik no debe tener redirect global en el entrypoint `web` (solo redirects por servicio).
 
 **Host dedicado para checkip (opcional):** Traefik puede reescribir rutas sin redirección HTTP, apuntando al mismo backend:
 
