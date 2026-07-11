@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2 — 2026-07-11
+
+### Servidor (`xms-dns-server`)
+
+- **checkip** ampliado con API compatible [ifconfig.me](https://ifconfig.me/): `/checkip/ip`, `/ua`, `/lang`, `/encoding`, `/mime`, `/charset`, `/forwarded`, `/all`, `/all.json`
+- Access log unificado (formato uvicorn): IP real del cliente con `XMS_TRUST_PROXY=1`; resultado dyndns2 en la misma línea (`good`, `badauth`, …)
+- Logs sin credenciales: no se registra el login XMS en peticiones `/nic/update`
+
+### Documentación
+
+- README: `version` / `whoami`, checkip, access log, Synology, despliegue Traefik con host `checkip.*`
+
 ## 0.2.1 — 2026-07-10
 
 ### CLI (`xms-dns`)

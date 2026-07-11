@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import logging
 from dataclasses import dataclass
 from enum import Enum
 
@@ -41,6 +43,51 @@ class DyndnsResponse:
         return self.result.value
 
 
+def _access_log_fields(
+    result: DyndnsResult,
+    *,
+    record_type: str | None = None,
+    value: str = "",
+    detail: str = "",
+) -> tuple[str, int]:
+    parts = [result.value]
+    if record_type:
+        parts.append(f"type={record_type}")
+    if value and result in {DyndnsResult.GOOD, DyndnsResult.NOCHG}:
+        parts.append(f"value={value}")
+    if detail:
+        parts.append(detail)
+    suffix = " ".join(parts)
+    if result in {DyndnsResult.GOOD, DyndnsResult.NOCHG}:
+        level = logging.INFO
+    elif result == DyndnsResult.ERROR:
+        level = logging.ERROR
+    else:
+        level = logging.WARNING
+    return suffix, level
+
+
+def _finish(
+    request: Request,
+    result: DyndnsResult,
+    *,
+    hostname: str | None = None,
+    login: str | None = None,
+    record_type: str | None = None,
+    value: str = "",
+    detail: str = "",
+) -> PlainTextResponse:
+    suffix, level = _access_log_fields(
+        result,
+        record_type=record_type,
+        value=value,
+        detail=detail,
+    )
+    request.state.access_log_suffix = suffix
+    request.state.access_log_level = level
+    return PlainTextResponse(DyndnsResponse(result, value).body, status_code=200)
+
+
 def _resolve_update(
     *,
     record_type: str | None,
@@ -79,18 +126,31 @@ def dyndns2_response(
 ) -> PlainTextResponse:
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("basic "):
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.BADAUTH).body, status_code=200)
-
-    import base64
+        return _finish(
+            request,
+            DyndnsResult.BADAUTH,
+            hostname=hostname,
+            detail="reason=missing Authorization header",
+        )
 
     try:
         decoded = base64.b64decode(auth.split(" ", 1)[1]).decode("utf-8")
         login, password = decoded.split(":", 1)
     except (IndexError, UnicodeDecodeError, ValueError):
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.BADAUTH).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.BADAUTH,
+            hostname=hostname,
+            detail="reason=malformed Authorization header",
+        )
 
     if not hostname:
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.NOTFQDN).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.NOTFQDN,
+            login=login,
+            detail="reason=missing hostname",
+        )
 
     try:
         domain, host = parse_fqdn(hostname)
@@ -102,22 +162,53 @@ def dyndns2_response(
             request=request,
         )
     except InvalidHostnameError:
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.NOTFQDN).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.NOTFQDN,
+            hostname=hostname,
+            login=login,
+            detail="reason=invalid hostname",
+        )
 
     session = (session_factory or ServerSession)(login=login, password=password)
     try:
         record, changed = session.upsert_record(domain, host, rtype, record_value)
     except AuthError:
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.BADAUTH).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.BADAUTH,
+            hostname=hostname,
+            login=login,
+            record_type=rtype,
+            detail="reason=XMS authentication failed",
+        )
     except (RecordNotFoundError, OperationError):
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.NOHOST).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.NOHOST,
+            hostname=hostname,
+            login=login,
+            record_type=rtype,
+            detail="reason=record or domain not found",
+        )
     except XmsError:
-        return PlainTextResponse(DyndnsResponse(DyndnsResult.ERROR).body, status_code=200)
+        return _finish(
+            request,
+            DyndnsResult.ERROR,
+            hostname=hostname,
+            login=login,
+            record_type=rtype,
+            detail="reason=XMS error",
+        )
     finally:
         session.close()
 
     result = DyndnsResult.GOOD if changed else DyndnsResult.NOCHG
-    return PlainTextResponse(
-        DyndnsResponse(result, record.value).body,
-        status_code=200,
+    return _finish(
+        request,
+        result,
+        hostname=hostname,
+        login=login,
+        record_type=rtype,
+        value=record.value,
     )

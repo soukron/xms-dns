@@ -5,10 +5,12 @@ from typing import Optional
 from fastapi import FastAPI, Request
 
 from xms_dns.config import load_config
+from xms_dns.server.access_log import AccessLogMiddleware
 from xms_dns.server.checkip import checkip_response
 from xms_dns.server.dyndns2 import dyndns2_response
 
 app = FastAPI(title="xms-dns-server", docs_url=None, redoc_url=None)
+app.add_middleware(AccessLogMiddleware)
 
 
 @app.on_event("startup")
@@ -36,5 +38,10 @@ def nic_update(
 
 
 @app.get("/checkip")
-def checkip(request: Request, format: Optional[str] = None):
+def checkip_root(request: Request, format: Optional[str] = None):
     return checkip_response(request, format=format)
+
+
+@app.get("/checkip/{field}")
+def checkip_field(request: Request, field: str):
+    return checkip_response(request, field=field)

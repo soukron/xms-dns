@@ -108,6 +108,43 @@ def test_dyndns2_badauth(client: TestClient):
     assert response.text == "badauth"
 
 
+def test_dyndns2_badauth_logs_warning(client: TestClient, caplog, monkeypatch):
+    import logging
+
+    monkeypatch.setenv("XMS_TRUST_PROXY", "1")
+    caplog.set_level(logging.WARNING, logger="uvicorn")
+    client.get(
+        "/nic/update",
+        params={"hostname": "home.example.test", "myip": "203.0.113.10"},
+        headers={"X-Forwarded-For": "198.51.100.20"},
+    )
+    assert len(caplog.records) == 1
+    record = caplog.records[0]
+    assert record.levelname == "WARNING"
+    assert "198.51.100.20:" in record.message
+    assert "GET /nic/update?" in record.message
+    assert "200 OK" in record.message
+    assert "(badauth" in record.message
+    assert "missing Authorization header" in record.message
+
+
+def test_dyndns2_good_logs_info(client: TestClient, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="uvicorn")
+    client.get(
+        "/nic/update",
+        params={"hostname": "home.example.test", "myip": "203.0.113.10"},
+        headers=_auth_header(),
+    )
+    assert len(caplog.records) == 1
+    record = caplog.records[0]
+    assert record.levelname == "INFO"
+    assert "GET /nic/update?" in record.message
+    assert "200 OK" in record.message
+    assert "(good" in record.message
+
+
 def test_dyndns2_notfqdn(client: TestClient):
     response = client.get(
         "/nic/update",
@@ -150,6 +187,45 @@ def test_checkip_pfsense(client: TestClient, monkeypatch):
         headers={"X-Forwarded-For": "198.51.100.20"},
     )
     assert response.text == "ip=198.51.100.20"
+
+
+def test_checkip_logs_access_line(client: TestClient, monkeypatch, caplog):
+    import logging
+
+    monkeypatch.setenv("XMS_TRUST_PROXY", "1")
+    caplog.set_level(logging.INFO, logger="uvicorn")
+    response = client.get("/checkip", headers={"X-Forwarded-For": "198.51.100.20"})
+    assert response.text == "198.51.100.20"
+    assert len(caplog.records) == 1
+    record = caplog.records[0]
+    assert "GET /checkip (ip=198.51.100.20) HTTP/1.1" in record.message
+    assert "198.51.100.20:" in record.message
+    assert "200 OK" in record.message
+
+
+def test_checkip_ifconfig_paths(client: TestClient, monkeypatch):
+    headers = {
+        "X-Forwarded-For": "198.51.100.20",
+        "User-Agent": "curl/8.0",
+        "Accept-Language": "es-ES",
+        "Accept-Encoding": "gzip",
+        "Accept": "text/plain",
+        "Accept-Charset": "utf-8",
+    }
+    monkeypatch.setenv("XMS_TRUST_PROXY", "1")
+
+    assert client.get("/checkip/ip", headers=headers).text == "198.51.100.20"
+    assert client.get("/checkip/ua", headers=headers).text == "curl/8.0"
+    assert client.get("/checkip/lang", headers=headers).text == "es-ES"
+    assert client.get("/checkip/forwarded", headers=headers).text == "198.51.100.20"
+
+    all_text = client.get("/checkip/all", headers=headers).text
+    assert "ip_addr: 198.51.100.20\n" in all_text
+    assert "user_agent: curl/8.0\n" in all_text
+
+    all_json = client.get("/checkip/all.json", headers=headers).json()
+    assert all_json["ip_addr"] == "198.51.100.20"
+    assert all_json["user_agent"] == "curl/8.0"
 
 
 def test_dyndns2_xms_auth_error(client: TestClient):
