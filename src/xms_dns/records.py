@@ -21,6 +21,18 @@ def normalize_record_type(value: str | None) -> str:
     return rtype
 
 
+def normalize_record_value(rtype: str, value: str) -> str:
+    """Normalize record values before create/upsert.
+
+    CNAME targets must be absolute FQDNs ending with a trailing dot.
+    If the caller omits it, append one; if already present, leave as-is.
+    """
+    normalized = value.strip()
+    if rtype.strip().upper() == "CNAME" and normalized and not normalized.endswith("."):
+        return f"{normalized}."
+    return normalized
+
+
 def parse_ipv4(value: str | None) -> str:
     if not value:
         raise InvalidHostnameError("Missing IP address")

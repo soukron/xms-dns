@@ -81,6 +81,42 @@ def test_list_records(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     assert any(record.host == "home-watcher" for record in records)
 
 
+def test_create_cname_appends_trailing_dot(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
+    client, panel = mock_client
+    record = client.create_record(
+        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+    )
+    assert record.value == "ingress-1.gmbros.net."
+    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.gmbros.net."
+
+
+def test_create_cname_keeps_existing_trailing_dot(
+    mock_client: tuple[XmsClient, FakeXmsPanel],
+) -> None:
+    client, panel = mock_client
+    record = client.create_record(
+        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net."
+    )
+    assert record.value == "ingress-1.gmbros.net."
+    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.gmbros.net."
+
+
+def test_upsert_cname_appends_trailing_dot(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
+    client, panel = mock_client
+    record = client.upsert_record(
+        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+    )
+    assert record.value == "ingress-1.gmbros.net."
+    before = len(panel.request_log)
+    again = client.upsert_record(
+        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+    )
+    assert again.value == "ingress-1.gmbros.net."
+    assert again.reg_id == record.reg_id
+    # only zone list (find), no delete+create
+    assert len(panel.request_log) == before + 1
+
+
 def test_create_record(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
     record = client.create_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")

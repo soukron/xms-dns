@@ -83,6 +83,8 @@ xms-dns -o csv list gmbros.net
 xms-dns -o json domains
 xms-dns -v list gmbros.net
 xms-dns --debug upsert gmbros.net dyndns-test A 203.0.113.10
+xms-dns upsert gmbros.net scrob CNAME ingress-1.gmbros.net
+# CNAME targets get a trailing dot if missing → ingress-1.gmbros.net.
 ```
 
 ### `version` and `whoami`

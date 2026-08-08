@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 — 2026-08-08
+
+### CLI / biblioteca
+
+- `create` / `upsert` de **CNAME**: si el destino no termina en `.`, se añade automáticamente (p. ej. `ingress-1.gmbros.net` → `ingress-1.gmbros.net.`).
+
 ## 0.2.4 — 2026-07-11
 
 ### Servidor (`xms-dns-server`)

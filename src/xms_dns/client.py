@@ -19,7 +19,7 @@ from xms_dns._parsers import ensure_authenticated, parse_domain_list, parse_zone
 from xms_dns._http_log import emit_http_log, format_request, format_response
 from xms_dns.auth_cache import AuthCacheEntry, clear_auth_cache, load_auth_cache, save_auth_cache
 from xms_dns.exceptions import AuthError, OperationError, RecordNotFoundError
-from xms_dns.records import DnsRecord, DomainInfo
+from xms_dns.records import DnsRecord, DomainInfo, normalize_record_value
 
 DEFAULT_BASE_URL = "https://xms.digitalvalue.es"
 DEFAULT_CONNECTION = "siempre"
@@ -281,10 +281,12 @@ class XmsClient:
         rtype: str,
         value: str,
     ) -> DnsRecord:
+        rtype = rtype.upper()
+        value = normalize_record_value(rtype, value)
         html = self._post(
             {
                 "nomdns": host,
-                "tipo": rtype.upper(),
+                "tipo": rtype,
                 "destino": value,
                 "Operacion": "Insertar registro zona",
                 "INLINE": "consultardominio",
@@ -294,10 +296,10 @@ class XmsClient:
         )
         records = parse_zone_records(html, domain)
         for record in records:
-            if record.host == host and record.type == rtype.upper() and record.value == value:
+            if record.host == host and record.type == rtype and record.value == value:
                 return record
         for record in records:
-            if record.host == host and record.type == rtype.upper():
+            if record.host == host and record.type == rtype:
                 return record
         raise OperationError(f"Record {host} {rtype} was not found after create")
 
@@ -327,6 +329,7 @@ class XmsClient:
         value: str,
     ) -> DnsRecord:
         rtype = rtype.upper()
+        value = normalize_record_value(rtype, value)
         existing = self._find_record(domain, host, rtype, required=False)
         if existing is None:
             return self.create_record(domain, host, rtype, value)
