@@ -1,10 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### CLI
+
+- **`ddclient`**: nuevo subcomando para mantener un registro A apuntando a la IP pública actual (estilo dyndns). Obtiene la IP desde un endpoint checkip (`XMS_DDNS_CHECKIP_URL`, por defecto `https://ifconfig.me/ip`) y hace upsert del registro. Idempotente: si la IP no cambió, reporta `unchanged` sin delete+create. Autenticación: el mismo flujo que el resto de comandos (`xms-dns login` / auth cache).
+
 ## 0.2.5 — 2026-08-08
 
 ### CLI / biblioteca
 
-- `create` / `upsert` de **CNAME**: si el destino no termina en `.`, se añade automáticamente (p. ej. `ingress-1.gmbros.net` → `ingress-1.gmbros.net.`).
+- `create` / `upsert` de **CNAME**: si el destino no termina en `.`, se añade automáticamente (p. ej. `ingress-1.example.tld` → `ingress-1.example.tld.`).
 
 ## 0.2.4 — 2026-07-11
 

@@ -78,13 +78,13 @@ Global flags:
 xms-dns login
 xms-dns version
 xms-dns whoami
-xms-dns list gmbros.net
-xms-dns -o csv list gmbros.net
+xms-dns list example.tld
+xms-dns -o csv list example.tld
 xms-dns -o json domains
-xms-dns -v list gmbros.net
-xms-dns --debug upsert gmbros.net dyndns-test A 203.0.113.10
-xms-dns upsert gmbros.net scrob CNAME ingress-1.gmbros.net
-# CNAME targets get a trailing dot if missing → ingress-1.gmbros.net.
+xms-dns -v list example.tld
+xms-dns --debug upsert example.tld dyndns-test A 203.0.113.10
+xms-dns upsert example.tld scrob CNAME ingress-1.example.tld
+# CNAME targets get a trailing dot if missing → ingress-1.example.tld.
 ```
 
 ### `version` and `whoami`
@@ -105,6 +105,26 @@ DNS commands use the cached session only. If not logged in or session expired:
 ```
 error: Not logged in. Run: xms-dns login
 ```
+
+### `ddclient` — update A record to external IP
+
+Update an A record to the current public IP, dyndns-style. Fetches the IP from a checkip endpoint (default: `https://ifconfig.me/ip`), then upserts the A record. Idempotent: if the IP hasn't changed, reports `unchanged` without delete+create.
+
+```bash
+xms-dns ddclient host.example.tld
+xms-dns -o json ddclient host.example.tld
+# {"action": "unchanged", "fqdn": "host.example.tld", "ip": "203.0.113.10", ...}
+```
+
+Credentials: uses the same auth flow as the rest of the commands — run `xms-dns login` first (or set `XMS_LOGIN`/`XMS_PASSWORD` in the environment). No extra credentials file.
+
+Checkip URL override (for testing or custom endpoints):
+
+```bash
+XMS_DDNS_CHECKIP_URL=http://localhost:8080/checkip xms-dns ddclient host.example.tld
+```
+
+Output columns: `action` (created/updated/unchanged), `fqdn`, `ip`, `record` (host type value), `changed` (yes/no).
 
 
 
@@ -232,7 +252,7 @@ with XmsClient(base_url="...", login="...", password="...") as client:
 # Later operations reuse auth.cache
 with XmsClient.from_env() as client:
     client.ensure_session()
-    client.upsert_record("gmbros.net", "home", "A", "203.0.113.10")
+    client.upsert_record("example.tld", "home", "A", "203.0.113.10")
 ```
 
 

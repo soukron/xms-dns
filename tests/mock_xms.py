@@ -24,9 +24,9 @@ class FakeXmsPanel:
 
     def __init__(
         self,
-        domain: str = "gmbros.net",
+        domain: str = "example.tld",
         *,
-        zone_fixture: str = "zone-gmbros.html",
+        zone_fixture: str = "zone-example.html",
         dashboard_fixture: str = "dashboard.html",
         login_fixture: str = "login.html",
     ) -> None:

@@ -27,7 +27,7 @@ def test_server_session_uses_per_user_cache(tmp_path, monkeypatch):
     http_client, panel = make_mock_client()
     session = _make_session(http_client)
     try:
-        record, changed = session.upsert_a("gmbros.net", "dyndns-test", "203.0.113.10")
+        record, changed = session.upsert_a("example.tld", "dyndns-test", "203.0.113.10")
         assert changed is True
         assert record.value == "203.0.113.10"
         cache_path = server_auth_cache_file("https://xms.test", "admin#example.test")
@@ -39,7 +39,7 @@ def test_server_session_uses_per_user_cache(tmp_path, monkeypatch):
         panel.request_log.clear()
         session2 = _make_session(http_client)
         try:
-            record2, changed2 = session2.upsert_a("gmbros.net", "dyndns-test", "203.0.113.10")
+            record2, changed2 = session2.upsert_a("example.tld", "dyndns-test", "203.0.113.10")
             assert changed2 is False
             assert record2.value == "203.0.113.10"
             login_posts = [e for e in panel.request_log if e[0] == "POST" and e[2].get("Login")]
@@ -67,7 +67,7 @@ def test_server_session_relogin_on_auth_error(tmp_path, monkeypatch):
 
     session._upsert_record_once = flaky_upsert  # type: ignore[method-assign]
     try:
-        record, changed = session.upsert_a("gmbros.net", "dyndns-test", "203.0.113.10")
+        record, changed = session.upsert_a("example.tld", "dyndns-test", "203.0.113.10")
         assert changed is True
         assert record.value == "203.0.113.10"
         assert attempts["count"] == 2

@@ -6,6 +6,7 @@ import argparse
 import csv
 import io
 import json
+import os
 import sys
 from typing import Any, Sequence
 
@@ -15,7 +16,7 @@ from xms_dns.client import XmsClient
 from xms_dns.config import load_config
 from xms_dns.credentials import resolve_config, resolve_login_credentials
 from xms_dns.exceptions import XmsError
-from xms_dns.records import DnsRecord, DomainInfo
+from xms_dns.records import DnsRecord, DomainInfo, parse_ipv4
 from xms_dns.version import get_version
 
 OUTPUT_FORMATS = ("table", "csv", "json", "yaml")
@@ -27,6 +28,9 @@ DOMAIN_COLUMNS = ("domain", "modality", "nic_renewal", "status")
 DELETE_COLUMNS = ("action", "domain", "host", "type")
 LOGIN_COLUMNS = ("action", "base_url", "login")
 WHOAMI_COLUMNS = ("xms_base_url", "xms_login", "session_valid")
+DDCLIENT_COLUMNS = ("action", "fqdn", "ip", "record", "changed")
+
+DEFAULT_CHECKIP_URL = "https://ifconfig.me/ip"
 
 
 def _record_to_dict(record: DnsRecord) -> dict[str, str]:
@@ -188,6 +192,77 @@ def print_whoami(
     _emit_rows([row], WHOAMI_COLUMNS, output_format)
 
 
+def split_fqdn(fqdn: str) -> tuple[str, str]:
+    """Split ``host.example.tld`` into host ``host`` and domain ``example.tld``.
+
+    The trailing dot of a fully-qualified name is optional.
+    """
+    parts = fqdn.strip().rstrip(".").split(".")
+    if len(parts) < 2:
+        raise ValueError(f"not a fully-qualified domain name: {fqdn}")
+    if len(parts) == 2:
+        return parts[0], parts[1]
+    return ".".join(parts[:-2]), ".".join(parts[-2:])
+
+
+def fetch_external_ip(checkip_url: str, timeout: float = 15.0) -> str:
+    """Fetch the public IPv4 from a checkip endpoint (plain text body)."""
+    import httpx
+
+    response = httpx.get(
+        checkip_url,
+        timeout=timeout,
+        follow_redirects=True,
+        headers={"User-Agent": "xms-dns-ddclient/1.0"},
+    )
+    response.raise_for_status()
+    return parse_ipv4(response.text)
+
+
+def cmd_ddclient(args: argparse.Namespace) -> int:
+    """Update an A record to the current external IP (idempotent)."""
+    fqdn = args.fqdn
+    host, domain = split_fqdn(fqdn)
+    checkip_url = os.environ.get("XMS_DDNS_CHECKIP_URL", DEFAULT_CHECKIP_URL)
+
+    ip = fetch_external_ip(checkip_url)
+
+    # Same auth flow as the rest of the commands: cached session (xms-dns login).
+    with XmsClient.from_env(**_client_options(args)) as client:
+        # dyndns2-style: compare before upsert to avoid delete+create when unchanged
+        existing = client._find_record(domain, host, "A", required=False)
+        changed = existing is None or existing.value != ip
+        if not changed:
+            action = "unchanged"
+            record = existing
+        else:
+            record = client.upsert_record(domain, host, "A", ip)
+            action = "updated" if existing is not None else "created"
+        print_ddclient(action, fqdn, ip, record, changed, args.output)
+    return 0
+
+
+def print_ddclient(
+    action: str,
+    fqdn: str,
+    ip: str,
+    record: DnsRecord,
+    changed: bool,
+    output_format: str,
+) -> None:
+    row = {
+        "action": action,
+        "fqdn": fqdn,
+        "ip": ip,
+        "record": f"{record.host} {record.type} {record.value}",
+        "changed": "yes" if changed else "no",
+    }
+    if output_format in {"json", "yaml"}:
+        print(format_output(row, output_format), end="")
+        return
+    _emit_rows([row], DDCLIENT_COLUMNS, output_format)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Manage DNS records via XMS panel")
     parser.add_argument(
@@ -216,7 +291,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("domains", help="List account domains")
 
     list_parser = sub.add_parser("list", help="List DNS records for a domain")
-    list_parser.add_argument("domain", help="Domain name, e.g. gmbros.net")
+    list_parser.add_argument("domain", help="Domain name, e.g. example.tld")
     list_parser.add_argument("--type", help="Filter by record type")
 
     create_parser = sub.add_parser("create", help="Create a DNS record")
@@ -235,6 +310,15 @@ def build_parser() -> argparse.ArgumentParser:
     upsert_parser.add_argument("host")
     upsert_parser.add_argument("type")
     upsert_parser.add_argument("value")
+
+    ddclient_parser = sub.add_parser(
+        "ddclient",
+        help="Update an A record to the current external IP (dyndns-style)",
+    )
+    ddclient_parser.add_argument(
+        "fqdn",
+        help="Fully-qualified domain name, e.g. host.example.tld",
+    )
 
     return parser
 
@@ -292,6 +376,13 @@ def main(argv: list[str] | None = None) -> int:
         try:
             return cmd_whoami(args)
         except XmsError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+
+    if args.command == "ddclient":
+        try:
+            return cmd_ddclient(args)
+        except (XmsError, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
 

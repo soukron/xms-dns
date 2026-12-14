@@ -4,12 +4,12 @@ from xms_dns.records import normalize_record_value
 
 
 def test_normalize_cname_appends_trailing_dot() -> None:
-    assert normalize_record_value("CNAME", "ingress-1.gmbros.net") == "ingress-1.gmbros.net."
-    assert normalize_record_value("cname", " ingress-1.gmbros.net ") == "ingress-1.gmbros.net."
+    assert normalize_record_value("CNAME", "ingress-1.example.tld") == "ingress-1.example.tld."
+    assert normalize_record_value("cname", " ingress-1.example.tld ") == "ingress-1.example.tld."
 
 
 def test_normalize_cname_keeps_trailing_dot() -> None:
-    assert normalize_record_value("CNAME", "ingress-1.gmbros.net.") == "ingress-1.gmbros.net."
+    assert normalize_record_value("CNAME", "ingress-1.example.tld.") == "ingress-1.example.tld."
 
 
 def test_normalize_other_types_unchanged() -> None:

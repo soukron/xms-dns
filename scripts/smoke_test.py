@@ -16,7 +16,7 @@ from xms_dns import XmsClient
 from xms_dns.config import load_config
 from xms_dns.credentials import resolve_login_credentials
 
-DOMAIN = os.environ.get("XMS_SMOKE_DOMAIN", "gmbros.net")
+DOMAIN = os.environ.get("XMS_SMOKE_DOMAIN", "example.tld")
 HOST = os.environ.get("XMS_SMOKE_HOST", "dyndns-test")
 IP1 = os.environ.get("XMS_SMOKE_IP1", "1.2.3.4")
 IP2 = os.environ.get("XMS_SMOKE_IP2", "5.6.7.8")

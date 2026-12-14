@@ -27,9 +27,9 @@ def test_login_and_list_domains(mock_client: tuple[XmsClient, FakeXmsPanel]) -> 
     client, panel = mock_client
     before = len(panel.request_log)
     domains = client.list_domains()
-    gmbros = next(item for item in domains if item.domain == "gmbros.net")
-    assert gmbros.modality == "SERVICIOS"
-    assert gmbros.status == "Activo"
+    example = next(item for item in domains if item.domain == "example.tld")
+    assert example.modality == "SERVICIOS"
+    assert example.status == "Activo"
     assert any(item.domain == "smlk.es" for item in domains)
 
     login_posts = [
@@ -76,7 +76,7 @@ def test_ensure_session_without_login_raises() -> None:
 
 def test_list_records(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, _ = mock_client
-    records = client.list_records("gmbros.net")
+    records = client.list_records("example.tld")
     assert len(records) >= 40
     assert any(record.host == "home-watcher" for record in records)
 
@@ -84,10 +84,10 @@ def test_list_records(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
 def test_create_cname_appends_trailing_dot(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
     record = client.create_record(
-        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+        "example.tld", "scrob", "CNAME", "ingress-1.example.tld"
     )
-    assert record.value == "ingress-1.gmbros.net."
-    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.gmbros.net."
+    assert record.value == "ingress-1.example.tld."
+    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.example.tld."
 
 
 def test_create_cname_keeps_existing_trailing_dot(
@@ -95,23 +95,23 @@ def test_create_cname_keeps_existing_trailing_dot(
 ) -> None:
     client, panel = mock_client
     record = client.create_record(
-        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net."
+        "example.tld", "scrob", "CNAME", "ingress-1.example.tld."
     )
-    assert record.value == "ingress-1.gmbros.net."
-    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.gmbros.net."
+    assert record.value == "ingress-1.example.tld."
+    assert panel.dynamic_records["scrob:CNAME"].value == "ingress-1.example.tld."
 
 
 def test_upsert_cname_appends_trailing_dot(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
     record = client.upsert_record(
-        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+        "example.tld", "scrob", "CNAME", "ingress-1.example.tld"
     )
-    assert record.value == "ingress-1.gmbros.net."
+    assert record.value == "ingress-1.example.tld."
     before = len(panel.request_log)
     again = client.upsert_record(
-        "gmbros.net", "scrob", "CNAME", "ingress-1.gmbros.net"
+        "example.tld", "scrob", "CNAME", "ingress-1.example.tld"
     )
-    assert again.value == "ingress-1.gmbros.net."
+    assert again.value == "ingress-1.example.tld."
     assert again.reg_id == record.reg_id
     # only zone list (find), no delete+create
     assert len(panel.request_log) == before + 1
@@ -119,7 +119,7 @@ def test_upsert_cname_appends_trailing_dot(mock_client: tuple[XmsClient, FakeXms
 
 def test_create_record(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
-    record = client.create_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")
+    record = client.create_record("example.tld", "dyndns-test", "A", "1.2.3.4")
     assert record.host == "dyndns-test"
     assert record.type == "A"
     assert record.value == "1.2.3.4"
@@ -130,11 +130,11 @@ def test_create_record(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
 def test_upsert_create_then_update(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
 
-    created = client.upsert_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")
+    created = client.upsert_record("example.tld", "dyndns-test", "A", "1.2.3.4")
     assert created.value == "1.2.3.4"
     assert created.reg_id == "900000"
 
-    updated = client.upsert_record("gmbros.net", "dyndns-test", "A", "5.6.7.8")
+    updated = client.upsert_record("example.tld", "dyndns-test", "A", "5.6.7.8")
     assert updated.value == "5.6.7.8"
     assert updated.reg_id == "900001"
     assert len(panel.dynamic_records) == 1
@@ -149,24 +149,24 @@ def test_upsert_create_then_update(mock_client: tuple[XmsClient, FakeXmsPanel]) 
 
 def test_upsert_noop_when_same_value(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
-    first = client.upsert_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")
+    first = client.upsert_record("example.tld", "dyndns-test", "A", "1.2.3.4")
     before = len(panel.request_log)
-    second = client.upsert_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")
+    second = client.upsert_record("example.tld", "dyndns-test", "A", "1.2.3.4")
     assert second.reg_id == first.reg_id
     assert len(panel.request_log) == before + 1
 
 
 def test_delete_record(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, panel = mock_client
-    client.create_record("gmbros.net", "dyndns-test", "A", "1.2.3.4")
-    client.delete_record("gmbros.net", "dyndns-test", "A")
+    client.create_record("example.tld", "dyndns-test", "A", "1.2.3.4")
+    client.delete_record("example.tld", "dyndns-test", "A")
     assert "dyndns-test:A" not in panel.dynamic_records
 
 
 def test_delete_missing_record_raises(mock_client: tuple[XmsClient, FakeXmsPanel]) -> None:
     client, _ = mock_client
     with pytest.raises(RecordNotFoundError):
-        client.delete_record("gmbros.net", "missing-host", "A")
+        client.delete_record("example.tld", "missing-host", "A")
 
 
 def test_invalid_credentials() -> None:

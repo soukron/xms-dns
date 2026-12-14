@@ -32,7 +32,7 @@ def _client(log_stream: io.StringIO, *, verbose: bool = False, debug: bool = Fal
 
 def test_verbose_logs_requests(log_stream: io.StringIO) -> None:
     client = _client(log_stream, verbose=True)
-    client.list_records("gmbros.net")
+    client.list_records("example.tld")
 
     output = log_stream.getvalue()
     assert ">>> GET" in output
@@ -42,7 +42,7 @@ def test_verbose_logs_requests(log_stream: io.StringIO) -> None:
 
 def test_debug_logs_requests_and_responses(log_stream: io.StringIO) -> None:
     client = _client(log_stream, debug=True)
-    client.list_records("gmbros.net")
+    client.list_records("example.tld")
 
     output = log_stream.getvalue()
     assert ">>> GET" in output
@@ -73,5 +73,5 @@ def test_verbose_redacts_password_on_login(log_stream: io.StringIO) -> None:
 
 def test_default_mode_logs_nothing(log_stream: io.StringIO) -> None:
     client = _client(log_stream, verbose=False, debug=False)
-    client.list_records("gmbros.net")
+    client.list_records("example.tld")
     assert log_stream.getvalue() == ""

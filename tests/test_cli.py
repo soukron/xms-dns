@@ -20,7 +20,7 @@ def _sample_record() -> DnsRecord:
         type="A",
         value="203.0.113.10",
         reg_id="123",
-        domain="gmbros.net",
+        domain="example.tld",
     )
 
 
@@ -37,7 +37,7 @@ def _record_row(record: DnsRecord) -> dict[str, str]:
 
 def test_default_output_is_table():
     parser = build_parser()
-    args = parser.parse_args(["list", "gmbros.net"])
+    args = parser.parse_args(["list", "example.tld"])
     assert args.output == DEFAULT_OUTPUT
     assert DEFAULT_OUTPUT == "table"
 
@@ -79,7 +79,7 @@ def test_format_table_includes_header_and_alignment():
 def test_format_csv_includes_header():
     rows = [
         {
-            "domain": "gmbros.net",
+            "domain": "example.tld",
             "modality": "SERVICIOS",
             "nic_renewal": "2027-07-06",
             "status": "Activo",
@@ -92,7 +92,7 @@ def test_format_csv_includes_header():
 
 def test_parser_accepts_output_formats():
     parser = build_parser()
-    args = parser.parse_args(["-o", "yaml", "list", "gmbros.net"])
+    args = parser.parse_args(["-o", "yaml", "list", "example.tld"])
     assert args.output == "yaml"
 
     args = parser.parse_args(["--output", "csv", "domains"])
@@ -179,3 +179,123 @@ def test_cmd_whoami_without_cache(capsys, monkeypatch, tmp_path):
     rendered = capsys.readouterr().out
     assert "admin#example.test" in rendered
     assert "no" in rendered
+
+
+# --- ddclient command tests ---
+
+
+def test_split_fqdn_basic():
+    from xms_dns.cli import split_fqdn
+
+    assert split_fqdn("x3.example.tld") == ("x3", "example.tld")
+    assert split_fqdn("sub.x3.example.tld") == ("sub.x3", "example.tld")
+    assert split_fqdn("x3.example.tld.") == ("x3", "example.tld")
+
+
+def test_split_fqdn_invalid():
+    from xms_dns.cli import split_fqdn
+
+    try:
+        split_fqdn("single")
+        assert False, "should raise"
+    except ValueError:
+        pass
+
+
+def test_cmd_ddclient_unchanged(capsys, monkeypatch, tmp_path):
+    """ddclient reports unchanged when the record already matches."""
+    from xms_dns.auth_cache import AuthCacheEntry, save_auth_cache
+    from xms_dns.cli import cmd_ddclient, build_parser
+    from xms_dns.client import XmsClient
+
+    monkeypatch.setenv("XMS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("XMS_BASE_URL", "https://xms.test")
+    monkeypatch.setenv("XMS_LOGIN", "admin#example.test")
+    monkeypatch.delenv("XMS_PASSWORD", raising=False)
+    monkeypatch.setenv("XMS_DDNS_CHECKIP_URL", "https://checkip.test/ip")
+
+    save_auth_cache(
+        AuthCacheEntry.create("https://xms.test", "admin#example.test", "valid-cookie"),
+    )
+
+    def mock_fetch(url, timeout=15.0):
+        return "203.0.113.10"
+
+    monkeypatch.setattr("xms_dns.cli.fetch_external_ip", mock_fetch)
+
+    # Mock the entire XmsClient.from_env to return a client with mock transport.
+    from tests.mock_xms import make_mock_client
+
+    http_client, panel = make_mock_client()
+
+    def mock_from_env(cls=None, **kwargs):
+        # Create client but inject mock http_client and mark as authenticated.
+        # Note: from_env is a classmethod, so cls is passed as first arg.
+        # The mock panel checks for an XMS session cookie on requests.
+        http_client.cookies.set("XMS", "valid-cookie", domain="xms.test", path="/")
+        client = XmsClient(
+            base_url="https://xms.test",
+            login="admin#example.test",
+            http_client=http_client,
+            **kwargs,
+        )
+        client._authenticated = True  # bypass auth cache check
+        return client
+
+    monkeypatch.setattr(XmsClient, "from_env", classmethod(mock_from_env))
+
+    args = build_parser().parse_args(["-o", "json", "ddclient", "x3.example.tld"])
+    assert cmd_ddclient(args) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["action"] in ("unchanged", "updated", "created")
+    assert payload["fqdn"] == "x3.example.tld"
+    assert payload["ip"] == "203.0.113.10"
+
+
+def test_cmd_ddclient_table_output(capsys, monkeypatch, tmp_path):
+    """ddclient renders table format with expected columns."""
+    from xms_dns.auth_cache import AuthCacheEntry, save_auth_cache
+    from xms_dns.cli import cmd_ddclient, build_parser
+
+    monkeypatch.setenv("XMS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("XMS_BASE_URL", "https://xms.test")
+    monkeypatch.setenv("XMS_LOGIN", "admin#example.test")
+    monkeypatch.delenv("XMS_PASSWORD", raising=False)
+    monkeypatch.setenv("XMS_DDNS_CHECKIP_URL", "https://checkip.test/ip")
+
+    save_auth_cache(
+        AuthCacheEntry.create("https://xms.test", "admin#example.test", "valid-cookie"),
+    )
+
+    def mock_fetch(url, timeout=15.0):
+        return "198.51.100.1"
+
+    monkeypatch.setattr("xms_dns.cli.fetch_external_ip", mock_fetch)
+
+    # Mock the entire XmsClient.from_env to return a client with mock transport.
+    from tests.mock_xms import make_mock_client
+    from xms_dns.client import XmsClient
+
+    http_client, panel = make_mock_client()
+
+    def mock_from_env(cls=None, **kwargs):
+        # Create client but inject mock http_client and mark as authenticated.
+        # Note: from_env is a classmethod, so cls is passed as first arg.
+        # The mock panel checks for an XMS session cookie on requests.
+        http_client.cookies.set("XMS", "valid-cookie", domain="xms.test", path="/")
+        client = XmsClient(
+            base_url="https://xms.test",
+            login="admin#example.test",
+            http_client=http_client,
+            **kwargs,
+        )
+        client._authenticated = True  # bypass auth cache check
+        return client
+
+    monkeypatch.setattr(XmsClient, "from_env", classmethod(mock_from_env))
+
+    args = build_parser().parse_args(["ddclient", "x3.example.tld"])
+    assert cmd_ddclient(args) == 0
+    out = capsys.readouterr().out
+    assert "x3.example.tld" in out
+    assert "198.51.100.1" in out

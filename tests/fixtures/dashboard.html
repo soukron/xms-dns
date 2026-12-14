@@ -197,7 +197,7 @@ $(document).ready(function(){
 de 0 a 11 de 11 <A HREF="/cgi-bin/xms3.cgi?Operacion=Dominios&MAXLINEAS=0&MAXLINEAS=15&">Ver Todos</A></span><table class="datatable display compact">
 <thead><tr><th>DOMINIO</th><th>MODALIDAD</th><th>RENOVACION NIC</Th><Th>ESTADO</Th></tr></thead>
 <tbody>
-<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=gmbros.net&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=gmbros.net&MAXLINEAS=15&&">gmbros.net</A>
+<tr class="fila0" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=example.tld&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=example.tld&MAXLINEAS=15&&">example.tld</A>
 </td><td>SERVICIOS</td><td>2027-07-06</TD><td>Activo</TD></TR>
 <tr class="fila1" onMouseOver="this.style.backgroundColor='LIGHTGREY';" onMouseOut="this.style.backgroundColor='';"><td><A onmouseout="closepopup();" onmouseover="showpopup(this,'?Operacion=_ConsultarDominio&Dominio=drones-valencia.es&MAXLINEAS=15&');" HREF="/cgi-bin/xms3.cgi?Operacion=Consultar+Dominio&Dominio=drones-valencia.es&MAXLINEAS=15&&">drones-valencia.es</A>
 </td><td>DNS</td><td>2027-01-09</TD><td>Activo</TD></TR>
@@ -265,7 +265,7 @@ Transferencia Dominios:  Gbytes<BR>Transferencia Maquinas: 0.00 Gbytes<BR>Ocupac
 
 <div class="caja_escritorio" id="mensajes" style="float: left;height:16em;">
 <h3>Mensajes</h3>
-<div class="resumenMensaje fila0"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=82742">82742</A>. <div class="fechaMensaje">2026-06-08 11:06:57</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio gmbros.net</div> <div class="autorMensaje">AUTOR:</div> 
+<div class="resumenMensaje fila0"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=82742">82742</A>. <div class="fechaMensaje">2026-06-08 11:06:57</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio example.tld</div> <div class="autorMensaje">AUTOR:</div> 
 </div>
 <div class="resumenMensaje fila1"><A HREF="/cgi-bin/xms3.cgi?Operacion=VerMensaje&MENSAJE=81951">81951</A>. <div class="fechaMensaje">2026-04-07 11:37:16</div> <div class="tituloMensaje">Primer aviso de renovacion Dominio garciacoronado.com</div> <div class="autorMensaje">AUTOR:Paco</div> 
 </div>
@@ -321,8 +321,8 @@ function cambiaSelectCAs()
 	{
 		contenedor = document.getElementById('selectcas');
 		contenedor.innerHTML = "<select id='NUEVOCA' class='select2' name='NUEVOCA' ONCHANGE='cambiaCA()'>"
-					+ "<OPTION VALUE='gmbros.net'><B>gmbros.net</B></OPTION>"
-					+ "<OPTION VALUE=''><B>gmbros.net</B></OPTION>"
+					+ "<OPTION VALUE='example.tld'><B>example.tld</B></OPTION>"
+					+ "<OPTION VALUE=''><B>example.tld</B></OPTION>"
 					+ ajaxp.responseText
 					+ "</SELECT>";
     		ctrl=2;
@@ -356,7 +356,7 @@ function cambiaCA()
 
 <span id="selectcas">
 <select id="NUEVOCA" name="NUEVOCA" ONFOCUS="GetOptionCAs();">
-<OPTION>gmbros.net</OPTION>
+<OPTION>example.tld</OPTION>
 </SELECT>
 </span>
 
