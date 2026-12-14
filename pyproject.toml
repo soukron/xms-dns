@@ -9,7 +9,7 @@ description = "Cliente Python para gestionar DNS en el panel XMS (Digital Value)
 readme = "README.md"
 license = "CC-BY-NC-4.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [
     { name = "Sergio Garcia", email = "soukron@gmbros.net" },
 ]
@@ -24,7 +24,6 @@ classifiers = [
     "License :: Free for non-commercial use",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
